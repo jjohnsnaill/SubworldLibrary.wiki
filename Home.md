@@ -26,7 +26,9 @@ Classes that derive from `Subworld` are automatically registered as subworlds. B
 
 # Entering and Exiting a Subworld
 
-To enter a subworld, simply call `SLWorld.EnterSubworld("<mod name>_<subworld name>")`. Exiting a subworld is even simpler; just call `SLWorld.ExitSubworld()`.
+Entering a subworld is as simple as calling `SLWorld.EnterSubworld("<mod name>_<subworld name>")`. Exiting a subworld is even simpler; just call `SLWorld.ExitSubworld()`.
+
+`EnterSubworld` works even while already in a subworld. Saving and exiting will always bring you back to the main world, however.
 
 # Examples
 
@@ -40,9 +42,9 @@ public class Blank : Subworld
     {
         new SubworldGenPass("Loading", 1f, progress =>
         {
-            progress.Message = "Loading";
-            Main.worldSurface = Main.maxTilesY - 42;
-            Main.rockLayer = Main.maxTilesY;
+            progress.Message = "Loading"; //Sets the text above the worldgen progress bar
+            Main.worldSurface = Main.maxTilesY - 42; //Hides the underground layer just out of bounds
+            Main.rockLayer = Main.maxTilesY; //Hides the cavern layer way out of bounds
         })
     };
 
