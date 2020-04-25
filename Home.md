@@ -4,7 +4,9 @@ Welcome to the Subworld Library wiki!
 
 To begin using Subworld Library, simply open your mod's build.txt, and add `modReferences = SubworldLibrary`. `weakReferences` also works, but you'll most likely want your mod to depend on the library.
 
-It is highly recommended that you also download [SubworldLibrary.dll](https://github.com/jjohnsnaill/SubworldLibrary/blob/master/SubworldLibrary.dll), and add it as a dependency to your project, by right-clicking on `Dependencies`, clicking on `Add Reference...`, then `Browse...`, selecting the dll, and clicking `OK`. This will allow you to reference Subworld Library in Visual Studio.
+It is highly recommended that you also download [SubworldLibrary.dll](https://github.com/jjohnsnaill/SubworldLibrary/blob/master/SubworldLibrary.dll) and [SubworldLibrary.xml](https://github.com/jjohnsnaill/SubworldLibrary/blob/master/SubworldLibrary.xml). These will allow you to reference Subworld Library and view its documentation in Visual Studio.
+
+To do this, right-click on `Dependencies` in your project, click on `Add Reference...`, then `Browse...`, select the dll, and click `OK`. The xml will be detected automatically if it's in the same location as the dll.
 
 # Creating a Subworld
 
@@ -14,44 +16,72 @@ Classes that derive from `Subworld` are automatically registered as subworlds. B
 | --- | --- |
 | **width** | The subworld's width. Cannot be above 8400. |
 | **height** | The subworld's height. Cannot be above 2400. |
-| **modWorld** | If not set to null, only the specified ModWorld can update inside the subworld. |
 | **tasks** | An array of the subworld's generation tasks. |
-| **Load()** | Called after the subworld has loaded or generated. |
+| Load() | Called after the subworld has generated or loaded from file. |
 | Unload() | Called when exiting the subworld. |
-| saveSubworld | Whether the subworld is saved or not. Defaults to `false`. |
-| disablePlayerSaving | Whether players should save inside the subworld or not. Defaults to `false`. |
-| saveModData | Whether ModWorld data should save inside the subworld or not. If `modWorld` is not null, only the specified ModWorld's data will save. Defaults to `false`. |
-| loadingUI | Change this to your own `UserInterface` if you want the subworld's custom UI to persist after the subworld loads/unloads. |
-| loadingUIState | Change this if you want the subworld to have a custom UI, rather than the default. |
+| modWorld | Only the specified ModWorld can update inside the subworld. If set to null, any ModWorld can update. Default: null |
+| saveSubworld | Whether the subworld should save or not. Default: false |
+| disablePlayerSaving | Disables player saving while in the subworld. Default: false |
+| saveModData | Whether ModWorld data should save with the subworld or not. if modWorld is not set to null, only the specified ModWorld's data will save. Default: false |
+| noWorldUpdate | Completely disables vanilla world updating in the subworld. Default: true |
+| loadingUI | Change this to your own UserInterface if you want the subworld's custom UI to persist after the subworld loads/unloads. Default: Main.MenuUI |
+| loadingUIState | Change this if you want the subworld to have a custom loading/unloading UI, instead of the default (UIDefaultSubworldLoad). |
+| votingUI | Change this if you want the subworld to have a custom voting UI, instead of the default (UIDefaultVoting). |
+| votingDuration | How long voting to enter or leave the subworld lasts. Default: 1800 (30 seconds) |
+| OnVotedFor() | Called on the server when the subworld is voted for. If overridden, it is no longer immediately entered. Useful for making something like a pre-enter animation. |
 
 # Entering and Exiting a Subworld
 
-Entering a subworld is as simple as calling `SLWorld.EnterSubworld("<mod name>_<subworld name>")`. Exiting a subworld is even simpler; just call `SLWorld.ExitSubworld()`.
+Entering a subworld is as simple as calling `Subworld.Enter("<mod name>_<subworld name>")`, or `Subworld.Enter<subworld class>()`. Exiting a subworld is even simpler; just call `Subworld.Exit()`.
 
-`EnterSubworld` works even while already in a subworld. Saving and exiting will always bring you back to the main world, however.
+`Enter` works even while already in a subworld. Saving and exiting will always bring you back to the main world, however.
+
+In Multiplayer, calling `Enter` client-side forwards the request to the server. Always call it server-side if that's an option.
+
+# Helpful fields and methods
+
+| Field/Method | Description |
+| --- | --- |
+| Subworld.IsActive(string) | Returns true if the current subworld's ID matches the specified ID. |
+| Subworld.IsActive\<T\>() | Replace T with your Subworld class. Returns true if the specified subworld is currently active. |
+| Subworld.AnyActive(Mod) | Returns true if the current subworld is from the specified mod. |
+| Subworld.AnyActive\<T\>() | Replace T with your Mod class. Takes a type instead of an instance. |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
 
 # Examples
 
 ```
 public class Blank : Subworld
 {
-    public override int width => 8400;
-    public override int height => 2400;
-    public override ModWorld modWorld => null;
-    public override SubworldGenPass[] tasks => new SubworldGenPass[]
-    {
-        new SubworldGenPass("Loading", 1f, progress =>
-        {
-            progress.Message = "Loading"; //Sets the text above the worldgen progress bar
-            Main.worldSurface = Main.maxTilesY - 42; //Hides the underground layer just out of bounds
-            Main.rockLayer = Main.maxTilesY; //Hides the cavern layer way out of bounds
-        })
-    };
+	public override int width => 8400;
+	public override int height => 2400;
+	public override ModWorld modWorld => null;
+	public override SubworldGenPass[] tasks => new SubworldGenPass[]
+	{
+		new SubworldGenPass(1f, progress =>
+		{
+			progress.Message = "Loading"; //Sets the text above the worldgen progress bar
+			Main.worldSurface = Main.maxTilesY - 42; //Hides the underground layer just out of bounds
+			Main.rockLayer = Main.maxTilesY; //Hides the cavern layer way out of bounds
+			for (int i = 0; i < Main.maxTilesX; i++)
+			{
+				for (int j = 0; j < Main.maxTilesY; j++)
+				{
+					progress.Set((j + i * Main.maxTilesY) / (Main.maxTilesX * Main.maxTilesY)); //Controls the progress bar, should only be set between 0f and 1f
+					Main.tile[i, j].active(true);
+					Main.tile[i, j].type = TileID.Stone;
+				}
+			}
+		})
+	};
 
-    public override void Load()
-    {
-        Main.dayTime = true;
-        Main.time = 27000;
-        Main.worldRate = 0;
-    }
+	public override void Load()
+	{
+		Main.dayTime = true;
+		Main.time = 27000;
+	}
 }
