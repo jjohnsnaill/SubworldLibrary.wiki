@@ -46,11 +46,12 @@ In Multiplayer, calling `Enter` client-side forwards the request to the server. 
 | Subworld.IsActive\<T\>() | Replace T with your Subworld class. Returns true if the specified subworld is currently active. |
 | Subworld.AnyActive(Mod) | Returns true if the current subworld is from the specified mod. |
 | Subworld.AnyActive\<T\>() | Replace T with your Mod class. Takes a type instead of an instance. |
-|  |  |
-|  |  |
-|  |  |
-|  |  |
-|  |  |
+| SLWorld.subworld | Whether the current world is a subworld or not. |
+| SLWorld.currentSubworld | The current subworld. Always check if SLWorld.subworld is true first! |
+| SLWorld.progress | The generation progress of the current subworld, or null if there's no generation going on. |
+| SLWorld.drawUnderworldBackground | Whether the Underworld background should draw or not. |
+| SLWorld.drawMenu | Whether the main menu should draw or not. |
+| SLWorld.noReturn | Whether the Save & Exit button should be visible or not. |
 
 # Examples
 
