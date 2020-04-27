@@ -16,7 +16,7 @@ Classes that derive from `Subworld` are automatically registered as subworlds. B
 | --- | --- |
 | **width** | The subworld's width. Cannot be above 8400. |
 | **height** | The subworld's height. Cannot be above 2400. |
-| **tasks** | An array of the subworld's generation tasks. |
+| **tasks** | A list of the subworld's generation tasks. |
 | Load() | Called after the subworld has generated or loaded from file. |
 | Unload() | Called when exiting the subworld. |
 | modWorld | Only the specified ModWorld can update inside the subworld. If set to null, any ModWorld can update. Default: null |
@@ -46,12 +46,25 @@ In Multiplayer, calling `Enter` client-side forwards the request to the server. 
 | Subworld.IsActive\<T\>() | Replace T with your Subworld class. Returns true if the specified subworld is currently active. |
 | Subworld.AnyActive(Mod) | Returns true if the current subworld is from the specified mod. |
 | Subworld.AnyActive\<T\>() | Replace T with your Mod class. Takes a type instead of an instance. |
-| SLWorld.subworld | Whether the current world is a subworld or not. |
+| SLWorld.subworld | Whether the current world is a subworld or not. **Do not modify!** |
 | SLWorld.currentSubworld | The current subworld. Always check if SLWorld.subworld is true first! |
 | SLWorld.progress | The generation progress of the current subworld, or null if there's no generation going on. |
 | SLWorld.drawUnderworldBackground | Whether the Underworld background should draw or not. |
 | SLWorld.drawMenu | Whether the main menu should draw or not. |
 | SLWorld.noReturn | Whether the Save & Exit button should be visible or not. |
+| Subworld.VoteFor/Against | Casts a vote, and closes the UI. Use this if you're using a custom voting UI. |
+
+# Available Mod.Call commands
+
+| Command | Parameters |
+| --- | --- |
+| "Register" | `Mod mod` `string name` `int width` `int height` `List<GenPass> tasks` `Action load = null` `Action unload = null` `ModWorld modWorld = null` `bool saveSubworld = false` `bool disablePlayerSaving = false` `bool saveModData = false` `bool noWorldUpdate = true` `UserInterface loadingUI = null` `Func<UIState> loadingUIState = null` `Func<UIState> votingUI = null` `ushort votingDuration = 1800` `Action onVotedFor = null` |
+| "Enter" | `string id` |
+| "Exit" |
+| "IsActive" | `string id` |
+| "AnyActive" | `Mod mod` |
+| "DrawMenu" | `bool` (optional) |
+| "DrawUnderworldBackground" | `bool` (optional) `
 
 # Examples
 
@@ -61,20 +74,20 @@ public class Blank : Subworld
 	public override int width => 8400;
 	public override int height => 2400;
 	public override ModWorld modWorld => null;
-	public override SubworldGenPass[] tasks => new SubworldGenPass[]
+	public override List<GenPass> tasks => new List<GenPass>()
 	{
 		new SubworldGenPass(1f, progress =>
 		{
 			progress.Message = "Loading"; //Sets the text above the worldgen progress bar
-			Main.worldSurface = Main.maxTilesY - 42; //Hides the underground layer just out of bounds
-			Main.rockLayer = Main.maxTilesY; //Hides the cavern layer way out of bounds
-			for (int i = 0; i < Main.maxTilesX; i++)
+			Main.worldSurface = _worldHeight - 42; //Hides the underground layer just out of bounds
+			Main.rockLayer = _worldHeight; //Hides the cavern layer way out of bounds
+			for (int i = 0; i < _worldWidth; i++)
 			{
-				for (int j = 0; j < Main.maxTilesY; j++)
+				for (int j = 0; j < _worldHeight; j++)
 				{
-					progress.Set((j + i * Main.maxTilesY) / (Main.maxTilesX * Main.maxTilesY)); //Controls the progress bar, should only be set between 0f and 1f
-					Main.tile[i, j].active(true);
-					Main.tile[i, j].type = TileID.Stone;
+					progress.Set((j + i * _worldHeight) / (_worldWidth * _worldHeight)); //Controls the progress bar, should only be set between 0f and 1f
+					_tiles[i, j].active(true);
+					_tiles[i, j].type = TileID.Stone;
 				}
 			}
 		})
