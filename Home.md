@@ -2,11 +2,15 @@ Welcome to the Subworld Library wiki!
 
 # Getting Started
 
-To begin using Subworld Library, simply open your mod's build.txt, and add `modReferences = SubworldLibrary`. `weakReferences` also works, but you'll most likely want your mod to depend on the library.
+## I want to use it as a dependency (easy, full functionality)
+To begin using Subworld Library, simply open your mod's build.txt, and add `modReferences = SubworldLibrary`. `weakReferences` also works, but you'll most likely want your mod to strongly depend on the library.
 
 It is highly recommended that you also download [SubworldLibrary.dll](https://github.com/jjohnsnaill/SubworldLibrary/blob/master/SubworldLibrary.dll) and [SubworldLibrary.xml](https://github.com/jjohnsnaill/SubworldLibrary/blob/master/SubworldLibrary.xml). These will allow you to reference Subworld Library and view its documentation in Visual Studio.
 
 To do this, right-click on `Dependencies` in your project, click on `Add Reference...`, then `Browse...`, select the dll, and click `OK`. The xml will be detected automatically if it's in the same location as the dll.
+
+## I don't want to use it as a dependency (intermediate, limited functionality)
+Visit [Mod.Call](Mod.Call) instead for more information and examples.
 
 # Creating a Subworld
 
