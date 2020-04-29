@@ -54,20 +54,6 @@ In Multiplayer, calling `Enter` client-side forwards the request to the server. 
 | SLWorld.noReturn | Whether the Save & Exit button should be visible or not. |
 | Subworld.VoteFor/Against | Casts a vote, and closes the UI. Use this if you're using a custom voting UI. |
 
-# Available Mod.Call commands
-
-Use these if weak-referencing Subworld Library (or not referencing it at all). If something goes wrong, `null` is returned.
-
-| Command | Parameters | Returns |
-| --- | --- | --- |
-| "Register" | `Mod mod` `string name` `int width` `int height` `List<GenPass> tasks` `Action load = null` `Action unload = null` `ModWorld modWorld = null` `bool saveSubworld = false` `bool disablePlayerSaving = false` `bool saveModData = false` `bool noWorldUpdate = true` `UserInterface loadingUI = null` `Func<UIState> loadingUIState = null` `Func<UIState> votingUI = null` `ushort votingDuration = 1800` `Action onVotedFor = null` | `string id` |
-| "Enter" | `string id` | `true` |
-| "Exit" || `true` |
-| "IsActive" | `string id` | `bool` |
-| "AnyActive" | `Mod mod` | `bool` |
-| "DrawMenu" | `bool` (optional) | `SLWorld.drawMenu` |
-| "DrawUnderworldBackground" | `bool` (optional) | `SLWorld.drawUnderworldBackground` |
-
 # Examples
 
 ```
