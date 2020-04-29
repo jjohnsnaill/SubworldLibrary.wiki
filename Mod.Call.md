@@ -9,8 +9,19 @@ This page goes over how to interface the SubworldLibrary mod within your own mod
 
 You'll have to signal to your players that this feature exists via other means (description, homepage, ingame), because it won't be marked as a depencency in the Mods menu.
 
-## Available Mod.Call Commands
-[Here](https://github.com/jjohnsnaill/SubworldLibrary/wiki#available-modcall-commands)
+## Available Mod.Call commands
+
+If something goes wrong, `null` is returned.
+
+| Command | Parameters | Returns |
+| --- | --- | --- |
+| "Register" | `Mod mod` `string name` `int width` `int height` `List<GenPass> tasks` `Action load = null` `Action unload = null` `ModWorld modWorld = null` `bool saveSubworld = false` `bool disablePlayerSaving = false` `bool saveModData = false` `bool noWorldUpdate = true` `UserInterface loadingUI = null` `Func<UIState> loadingUIState = null` `Func<UIState> votingUI = null` `ushort votingDuration = 1800` `Action onVotedFor = null` | `string id` |
+| "Enter" | `string id` | `true` |
+| "Exit" || `true` |
+| "IsActive" | `string id` | `true` if player is in that subworld, `false` if not |
+| "AnyActive" | `Mod mod` | `true` if player is in asubworld from that mod, `false` if not |
+| "DrawMenu" | `bool` (optional) | `SLWorld.drawMenu` |
+| "DrawUnderworldBackground" | `bool` (optional) | `SLWorld.drawUnderworldBackground` |
 
 ## Examples
 To register subworlds, you will have to do so in your `MyMod.cs` file in the `PostSetupContent` hook. You first check if SubworldLibrary is loaded, then call "Register" with the arguments you want.
