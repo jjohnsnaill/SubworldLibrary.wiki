@@ -1,4 +1,4 @@
-# Weak References
+# Mod.Call
 
 This page goes over how to interface the SubworldLibrary mod within your own mod without adding a strong dependency. This achieved via "Mod.Call". Doing so requires a more careful approach, since you have to concider two cases: SubworldLibrary is enabled, or disabled. See the following [tModLoader guide](https://github.com/tModLoader/tModLoader/wiki/Expert-Cross-Mod-Content#call-aka-modcall-intermediate) for an introduction on "Mod.Call". Also see the [ModCallExampleMod](https://github.com/jjohnsnaill/SubworldLibrary/tree/master/ModCallExample), which contains current API usage and examples. If you wish to use/test it yourself, you can clone this repository, then symlink it to your Mod Sources folder, instructions [here](https://github.com/tModLoader/tModLoader/wiki/tModLoader-guide-for-contributors#getting-example-mod-into-the-mod-sources-folder) (based on ExampleMod).
 
