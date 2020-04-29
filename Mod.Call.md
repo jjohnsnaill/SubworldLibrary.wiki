@@ -11,7 +11,7 @@ You'll have to signal to your players that this feature exists via other means (
 
 ## Available Mod.Call commands
 
-If something goes wrong, `null` is returned.
+If something goes wrong, `null` is returned. For "Register", only those up until `List<GenPass> tasks` are required.
 
 | Command | Parameters | Returns |
 | --- | --- | --- |
