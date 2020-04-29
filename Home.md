@@ -56,46 +56,48 @@ In Multiplayer, calling `Enter` client-side forwards the request to the server. 
 
 # Available Mod.Call commands
 
-| Command | Parameters |
-| --- | --- |
-| "Register" | `Mod mod` `string name` `int width` `int height` `List<GenPass> tasks` `Action load = null` `Action unload = null` `ModWorld modWorld = null` `bool saveSubworld = false` `bool disablePlayerSaving = false` `bool saveModData = false` `bool noWorldUpdate = true` `UserInterface loadingUI = null` `Func<UIState> loadingUIState = null` `Func<UIState> votingUI = null` `ushort votingDuration = 1800` `Action onVotedFor = null` |
-| "Enter" | `string id` |
-| "Exit" |
-| "IsActive" | `string id` |
-| "AnyActive" | `Mod mod` |
-| "DrawMenu" | `bool` (optional) |
-| "DrawUnderworldBackground" | `bool` (optional) `
+Use these if weak-referencing Subworld Library (or not referencing it at all). If something goes wrong, `null` is returned.
+
+| Command | Parameters | Returns |
+| --- | --- | --- |
+| "Register" | `Mod mod` `string name` `int width` `int height` `List<GenPass> tasks` `Action load = null` `Action unload = null` `ModWorld modWorld = null` `bool saveSubworld = false` `bool disablePlayerSaving = false` `bool saveModData = false` `bool noWorldUpdate = true` `UserInterface loadingUI = null` `Func<UIState> loadingUIState = null` `Func<UIState> votingUI = null` `ushort votingDuration = 1800` `Action onVotedFor = null` | `string id` |
+| "Enter" | `string id` | `true` |
+| "Exit" || `true` |
+| "IsActive" | `string id` | `bool` |
+| "AnyActive" | `Mod mod` | `bool` |
+| "DrawMenu" | `bool` (optional) | `SLWorld.drawMenu` |
+| "DrawUnderworldBackground" | `bool` (optional) | `SLWorld.drawUnderworldBackground` |
 
 # Examples
 
 ```
-public class Blank : Subworld
+public class Test : Subworld
 {
-	public override int width => 8400;
-	public override int height => 2400;
-	public override ModWorld modWorld => null;
+	public override int width => 1000;
+	public override int height => 1000;
+
+	public override ModWorld modWorld => ModContent.GetInstance<your modworld here>();
+
+	public override bool saveSubworld => false;
+	public override bool disablePlayerSaving => true;
+	public override bool saveModData => false;
+
 	public override List<GenPass> tasks => new List<GenPass>()
 	{
-		new SubworldGenPass(1f, progress =>
+		new SubworldGenPass(progress =>
 		{
 			progress.Message = "Loading"; //Sets the text above the worldgen progress bar
-			Main.worldSurface = _worldHeight - 42; //Hides the underground layer just out of bounds
-			Main.rockLayer = _worldHeight; //Hides the cavern layer way out of bounds
-			for (int i = 0; i < _worldWidth; i++)
+			Main.worldSurface = Main.maxTilesY - 42; //Hides the underground layer just out of bounds
+			Main.rockLayer = Main.maxTilesY; //Hides the cavern layer way out of bounds
+			for (int i = 0; i < Main.maxTilesX; i++)
 			{
-				for (int j = 0; j < _worldHeight; j++)
+				for (int j = 0; j < Main.maxTilesY; j++)
 				{
-					progress.Set((j + i * _worldHeight) / (_worldWidth * _worldHeight)); //Controls the progress bar, should only be set between 0f and 1f
-					_tiles[i, j].active(true);
-					_tiles[i, j].type = TileID.Stone;
+					progress.Set((j + i * Main.maxTilesY) / (float)(Main.maxTilesX * Main.maxTilesY)); //Controls the progress bar, should only be set between 0f and 1f
+					Main.tile[i, j].active(true);
+					Main.tile[i, j].type = TileID.Stone;
 				}
 			}
 		})
 	};
-
-	public override void Load()
-	{
-		Main.dayTime = true;
-		Main.time = 27000;
-	}
 }
