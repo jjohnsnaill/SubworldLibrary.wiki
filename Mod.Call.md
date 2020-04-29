@@ -19,7 +19,7 @@ If something goes wrong, `null` is returned. For "Register", only those up until
 | "Enter" | `string id` | `true` |
 | "Exit" || `true` |
 | "IsActive" | `string id` | `true` if player is in that subworld, `false` if not |
-| "AnyActive" | `Mod mod` | `true` if player is in asubworld from that mod, `false` if not |
+| "AnyActive" | `Mod mod` | `true` if player is in a subworld from that mod, `false` if not |
 | "DrawMenu" | `bool` (optional) | `SLWorld.drawMenu` |
 | "DrawUnderworldBackground" | `bool` (optional) | `SLWorld.drawUnderworldBackground` |
 
