@@ -14,7 +14,10 @@ Visit [Mod.Call](Mod.Call) instead for more information and examples.
 
 # Creating a Subworld
 
-Classes that derive from `Subworld` are automatically registered as subworlds. Below is a list of fields that can be overridden. Fields that are required are marked in **bold.**
+Classes that derive from `Subworld` are automatically registered as subworlds. Display names are set with the following localization key:
+`SubworldName.<subworld class name>`
+
+Below is a list of fields that can be overridden. Fields that are required are marked in **bold.**
 
 | Field | Description |
 | --- | --- |
@@ -90,4 +93,10 @@ public class Test : Subworld
 			}
 		})
 	};
+
+	public override void Load()
+	{
+		Main.dayTime = true;
+		Main.time = 27000;
+	}
 }
