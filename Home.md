@@ -3,7 +3,7 @@ Welcome to the Subworld Library wiki!
 # Getting Started
 
 ## I want to use it as a dependency (easy, full functionality)
-To begin using Subworld Library, simply open your mod's build.txt, and add `modReferences = SubworldLibrary`. `weakReferences` also works, but you'll most likely want your mod to strongly depend on the library.
+Simply open your mod's build.txt, and add `modReferences = SubworldLibrary`.
 
 It is highly recommended that you also download [SubworldLibrary.dll](https://github.com/jjohnsnaill/SubworldLibrary/blob/master/SubworldLibrary.dll) and [SubworldLibrary.xml](https://github.com/jjohnsnaill/SubworldLibrary/blob/master/SubworldLibrary.xml). These will allow you to reference Subworld Library and view its documentation in Visual Studio.
 
@@ -39,7 +39,7 @@ Below is a list of fields that can be overridden. Fields that are required are m
 
 # Entering and Exiting a Subworld
 
-Entering a subworld is as simple as calling `Subworld.Enter("<mod name>_<subworld name>")`, or `Subworld.Enter<subworld class>()`. Exiting a subworld is even simpler; just call `Subworld.Exit()`.
+Entering a subworld is as simple as calling `Subworld.Enter<subworld class>()`, or `Subworld.Enter("<mod name>_<subworld name>")`. Exiting a subworld is even simpler; just call `Subworld.Exit()`.
 
 `Enter` works even while already in a subworld. Saving and exiting will always bring you back to the main world, however.
 
