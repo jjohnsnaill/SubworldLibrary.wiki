@@ -1,102 +1,188 @@
 Welcome to the Subworld Library wiki!
 
 # Getting Started
-
-## I want to use it as a dependency (easy, full functionality)
 Simply open your mod's build.txt, and add `modReferences = SubworldLibrary`.
 
-It is highly recommended that you also download [SubworldLibrary.dll](https://github.com/jjohnsnaill/SubworldLibrary/blob/master/SubworldLibrary.dll) and [SubworldLibrary.xml](https://github.com/jjohnsnaill/SubworldLibrary/blob/master/SubworldLibrary.xml). These will allow you to reference Subworld Library and view its documentation in Visual Studio.
+It is highly recommended that you also download [SubworldLibrary.dll](https://github.com/jjohnsnaill/SubworldLibrary/blob/master/SubworldLibrary.dll) and [SubworldLibrary.xml](https://github.com/jjohnsnaill/SubworldLibrary/blob/master/SubworldLibrary.xml). These let you reference Subworld Library and view its documentation in your IDE.  
+Visual Studio: right-click on `Dependencies` in your project, click on `Add Project Reference...`, then `Browse...`, select the dll, and click `OK`. The xml will be detected automatically if it's in the same location as the dll.
 
-To do this, right-click on `Dependencies` in your project, click on `Add Reference...`, then `Browse...`, select the dll, and click `OK`. The xml will be detected automatically if it's in the same location as the dll.
+# Creating Subworlds
+Classes that derive from `Subworld` are automatically registered as subworlds. Below is a list of fields and methods that can be overridden.
 
-## I don't want to use it as a dependency (intermediate, limited functionality)
-Visit [Mod.Call](Mod.Call) instead for more information and examples.
+<table>
+<tr><td>Width</td><td>The subworld's width.</td></tr>
+<tr><td>Height</td><td>The subworld's height.</td></tr>
+<tr><td>Tasks</td><td>The subworld's generation tasks.</td></tr>
+<tr><td>ShouldSave</td><td>Whether the subworld should save or not. Default: false</td></tr>
+<tr><td>NoPlayerSaving</td><td>Reverts changes to players when they leave the subworld. Default: false</td></tr>
+<tr><td>NormalUpdates</td><td>Completely disables vanilla world updating in the subworld. <b>Do not enable unless you are replicating a standard world!</b> Default: false</td></tr>
+<tr><td>OnEnter()</td><td>Called when entering a subworld. Before this is called, <code>noReturn</code> and <code>hideUnderworld</code> are reset.</td></tr>
+<tr><td>OnLoad()</td><td>Called after the subworld generates or loads from file.</td></tr>
+<tr><td>OnExit()</td><td>Called when exiting a subworld. After this is called, <code>noReturn</code> and <code>hideUnderworld</code> are reset.</td></tr>
+<tr><td>OnUnload()</td><td>Called while leaving the subworld, before a different world generates or loads from file.</td></tr>
+<tr><td>DrawMenu()</td><td>Called by <code>DrawSetup</code> to draw the subworld's loading menu. Defaults to text on a black background.
 
-# Creating a Subworld
+```cs
+Main.spriteBatch.DrawString(FontAssets.DeathText.Value, Main.statusText, new Vector2(Main.screenWidth, Main.screenHeight) / 2 - FontAssets.DeathText.Value.MeasureString(Main.statusText) / 2, Color.White);
+```
+</td></tr>
+<tr><td>DrawSetup()</td><td>Corrects zoom and clears the screen, then calls DrawMenu and draws the cursor.
 
-Classes that derive from `Subworld` are automatically registered as subworlds. Display names are set with the following localization key:
-`SubworldName.<subworld class name>`
+```cs
+PlayerInput.SetZoom_Unscaled();
+Main.instance.GraphicsDevice.Clear(Color.Black);
+Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.None, Main.Rasterizer, null, Main.UIScaleMatrix);
+DrawMenu(gameTime);
+Main.DrawCursor(Main.DrawThickCursor());
+Main.spriteBatch.End();
+```
+</td></tr>
+<tr><td>GetLight()</td><td>Controls how a tile in the subworld is lit. Return true to disable vanilla behaviour. Default: false
 
-Below is a list of fields that can be overridden. Fields that are required are marked in **bold.**
+```cs
+// Gives water a blue glow.
+if (tile.LiquidType == LiquidID.Water && tile.LiquidAmount > 0)
+{
+	color.Z = tile.LiquidAmount / 255f; // The result of integer division is rounded down, so one of the numbers must be a float
+}
+return false;
+```
+</td></tr>
+</table>
 
-| Field | Description |
-| --- | --- |
-| **width** | The subworld's width. Cannot be above 8400. |
-| **height** | The subworld's height. Cannot be above 2400. |
-| **tasks** | A list of the subworld's generation tasks. |
-| Load() | Called after the subworld has generated or loaded from file. |
-| Unload() | Called when exiting the subworld. |
-| modWorld | Only the specified ModWorld can update inside the subworld. If set to null, any ModWorld can update. Default: null |
-| saveSubworld | Whether the subworld should save or not. Default: false |
-| disablePlayerSaving | Disables player saving while in the subworld. Default: false |
-| saveModData | Whether ModWorld data should save with the subworld or not. if modWorld is not set to null, only the specified ModWorld's data will save. Default: false |
-| noWorldUpdate | Completely disables vanilla world updating in the subworld. Default: true |
-| loadingUI | Change this to your own UserInterface if you want the subworld's custom UI to persist after the subworld loads/unloads. Default: Main.MenuUI |
-| loadingUIState | Change this if you want the subworld to have a custom loading/unloading UI, instead of the default (UIDefaultSubworldLoad). |
-| votingUI | Change this if you want the subworld to have a custom voting UI, instead of the default (UIDefaultVoting). |
-| votingDuration | How long voting to enter or leave the subworld lasts. Default: 1800 (30 seconds) |
-| OnVotedFor() | Called on the server when the subworld is voted for. If overridden, it is no longer immediately entered. Useful for making something like a pre-enter animation. |
+## Naming a Subworld
+Typically, a subworld's name is seen in Multiplayer, and is set with the following localization key: `SubworldName.[subworld class]` (e.g. `SubworldName.ExampleSubworld`)
 
 # Entering and Exiting a Subworld
+To enter a subworld, call `SubworldSystem.Enter<T>()`, where `T` is the subworld's class.  
+To exit a subworld, call `SubworldSystem.Exit()`.
 
-Entering a subworld is as simple as calling `Subworld.Enter<subworld class>()`, or `Subworld.Enter("<mod name>_<subworld name>")`. Exiting a subworld is even simpler; just call `Subworld.Exit()`.
+To enter another mod's subworld:  
+If the mod is a dependency, call `SubworldSystem.Enter<T>()`.  
+If the mod is not a dependency, call `SubworldSystem.Enter(string)`, where `string` is the mod's ID, followed by `/`, followed by the subworld's ID (e.g. `"ExampleMod/ExampleSubworld"`).
 
-`Enter` works even while already in a subworld. Saving and exiting will always bring you back to the main world, however.
+# SubworldSystem
+<table>
+<tr><td><b>Current</b></td><td>The current subworld.</td></tr>
+<tr><td><b>IsActive(string)</b></td><td>Returns true if the current subworld's ID matches the specified ID.</td></tr>
+<tr><td><b>IsActive&lt;T&gt;()</b></td><td>Where <code>T</code> is the subworld's class. Returns true if the specified subworld is active.</td></tr>
+<tr><td><b>AnyActive(Mod)</b></td><td>Returns true if the current subworld is from the specified mod.</td></tr>
+<tr><td><b>AnyActive&lt;T&gt;()</b></td><td>Where <code>T</code> is the mod's class. Returns true if the current subworld is from the specified mod.</td></tr>
+<tr><td><b>noReturn</b></td><td>Hides the Return button. Its value is reset before <code>OnEnter</code> is called, and after <code>OnExit</code> is called.
 
-In Multiplayer, calling `Enter` client-side forwards the request to the server. Always call it server-side if that's an option.
+```cs
+public override void OnEnter()
+{
+	SubworldSystem.noReturn = true;
+}
+```
+</td></tr>
+<tr><td><b>hideUnderworld</b></td><td>Hides the Underworld background. Its value is reset before <code>OnEnter</code> is called, and after <code>OnExit</code> is called.
 
-# Helpful fields and methods
-
-| Field/Method | Description |
-| --- | --- |
-| Subworld.IsActive(string) | Returns true if the current subworld's ID matches the specified ID. |
-| Subworld.IsActive\<T\>() | Replace T with your Subworld class. Returns true if the specified subworld is currently active. |
-| Subworld.AnyActive(Mod) | Returns true if the current subworld is from the specified mod. |
-| Subworld.AnyActive\<T\>() | Replace T with your Mod class. Takes a type instead of an instance. |
-| SLWorld.subworld | Whether the current world is a subworld or not. **Do not modify!** |
-| SLWorld.currentSubworld | The current subworld. Always check if SLWorld.subworld is true first! |
-| SLWorld.progress | The generation progress of the current subworld, or null if there's no generation going on. |
-| SLWorld.drawUnderworldBackground | Whether the Underworld background should draw or not. |
-| SLWorld.drawMenu | Whether the main menu should draw or not. |
-| SLWorld.noReturn | Whether the Save & Exit button should be visible or not. |
-| Subworld.VoteFor/Against | Casts a vote, and closes the UI. Use this if you're using a custom voting UI. |
+```cs
+public override void OnEnter()
+{
+	SubworldSystem.hideUnderworld = false;
+}
+```
+</td></tr>
+</table>
 
 # Examples
 
-```
-public class Test : Subworld
+## Basic Subworld
+```cs
+public class ExampleSubworld : Subworld
 {
-	public override int width => 1000;
-	public override int height => 1000;
+	public override int Width => 1000;
+	public override int Height => 1000;
 
-	public override ModWorld modWorld => ModContent.GetInstance<your modworld here>();
+	public override bool ShouldSave => false;
+	public override bool NoPlayerSaving => true;
 
-	public override bool saveSubworld => false;
-	public override bool disablePlayerSaving => true;
-	public override bool saveModData => false;
-
-	public override List<GenPass> tasks => new List<GenPass>()
+	public override List<GenPass> Tasks => new List<GenPass>()
 	{
-		new SubworldGenPass(progress =>
-		{
-			progress.Message = "Loading"; //Sets the text above the worldgen progress bar
-			Main.worldSurface = Main.maxTilesY - 42; //Hides the underground layer just out of bounds
-			Main.rockLayer = Main.maxTilesY; //Hides the cavern layer way out of bounds
-			for (int i = 0; i < Main.maxTilesX; i++)
-			{
-				for (int j = 0; j < Main.maxTilesY; j++)
-				{
-					progress.Set((j + i * Main.maxTilesY) / (float)(Main.maxTilesX * Main.maxTilesY)); //Controls the progress bar, should only be set between 0f and 1f
-					Main.tile[i, j].active(true);
-					Main.tile[i, j].type = TileID.Stone;
-				}
-			}
-		})
+		new ExampleGenPass()
 	};
 
-	public override void Load()
+	// Sets the time to the middle of the day whenever the subworld loads
+	public override void OnLoad()
 	{
 		Main.dayTime = true;
 		Main.time = 27000;
 	}
 }
+```
+
+```cs
+public class ExampleGenPass : GenPass
+{
+	//TODO: remove this once tML changes generation passes
+	public ExampleGenPass() : base("Terrain", 1) { }
+
+	protected override void ApplyPass(GenerationProgress progress, GameConfiguration configuration)
+	{
+		progress.Message = "Generating terrain"; // Sets the text displayed for this pass
+		Main.worldSurface = Main.maxTilesY - 42; // Hides the underground layer just out of bounds
+		Main.rockLayer = Main.maxTilesY; // Hides the cavern layer way out of bounds
+		for (int i = 0; i < Main.maxTilesX; i++)
+		{
+			for (int j = 0; j < Main.maxTilesY; j++)
+			{
+				progress.Set((j + i * Main.maxTilesY) / (float)(Main.maxTilesX * Main.maxTilesY)); // Controls the progress bar, should only be set between 0f and 1f
+				Tile tile = Main.tile[i, j];
+				tile.HasTile = true;
+				tile.TileType = TileID.Dirt;
+			}
+		}
+	}
+}
+```
+
+## Updating Subworlds
+This example shows how to update mechanisms, tile entities and liquid in subworlds that don't update normally.
+
+```cs
+public class UpdateSubworldSystem : ModSystem
+{
+	public override void PreUpdateWorld()
+	{
+		if (SubworldSystem.IsActive<ExampleSubworld>())
+		{
+			// Update mechanisms
+			Wiring.UpdateMech();
+
+			// Update tile entities
+			TileEntity.UpdateStart();
+			foreach (TileEntity te in TileEntity.ByID.Values)
+			{
+				te.Update();
+			}
+			TileEntity.UpdateEnd();
+
+			// Update liquid
+			if (++Liquid.skipCount > 1)
+			{
+				Liquid.UpdateLiquid();
+				Liquid.skipCount = 0;
+			}
+		}
+	}
+}
+```
+
+## Replicating standard worlds
+```cs
+public class StandardWorldGenPass : GenPass
+{
+	//TODO: remove this once tML changes generation passes
+	public StandardWorldGenPass() : base("Standard World", 100) { }
+
+	protected override void ApplyPass(GenerationProgress progress, GameConfiguration configuration)
+	{
+		GenerationProgress cache = WorldGenerator.CurrentGenerationProgress; // Cache generation progress...
+		WorldGen.GenerateWorld(Main.ActiveWorldFileData.Seed);
+		WorldGenerator.CurrentGenerationProgress = cache; // ...because GenerateWorld sets it to null when it ends, and it must be set back
+	}
+}
+```
