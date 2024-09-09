@@ -171,6 +171,34 @@ public class UpdateSubworldSystem : ModSystem
 }
 ```
 
+## Setting a subworld's seed
+By default, subworlds inherit the seed of the main world. This behaviour can be overridden by calling `Main.ActiveWorldFileData.SetSeed` in the subworld's first GenPass.
+```cs
+public override List<GenPass> Tasks => new List<GenPass>()
+{
+	new SeedGenPass(),
+	new ExampleGenPass()
+	// other passes
+};
+```
+
+```cs
+public class SeedGenPass : GenPass
+{
+	//TODO: remove this once tML changes generation passes
+	public SeedGenPass() : base("Set Seed", 0.01f) { }
+
+	protected override void ApplyPass(GenerationProgress progress, GameConfiguration configuration)
+	{
+		progress.Message = "Setting subworld seed"; // Sets the text displayed for this pass
+		Main.ActiveWorldFileData.SetSeedToRandom(); // Randomizes the subworld seed
+		//Main.ActiveWorldFileData.SetSeed(100.ToString()); // Sets the subworld seed to 100
+
+		// You can do other things in this pass as long as they don't make RNG calls! Having specific passes is cleaner though.
+	}
+}
+```
+
 ## Replicating standard worlds
 ```cs
 public class StandardWorldGenPass : GenPass
